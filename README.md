@@ -119,3 +119,10 @@ Terminé et En cours enregistrent le statut puis mettent à jour les boutons, ca
 Test dédié: `node tests/live-paths.mjs`.
 
 Les boutons de statut non sélectionnés utilisent une teinte grisée. Le statut actif conserve sa couleur pleine (vert ou orange) et affiche une coche après le libellé. La coche suit immédiatement les changements de statut, dans les cartes comme dans les tooltips, et le choix reste enregistré après rechargement.
+
+
+## Filtre par plateforme dans Découvrir
+
+Le menu Plateforme de jeu propose les plateformes explicitement référencées dans les preuves Metacritic (24 dans l’instantané livré: PC, générations PlayStation/Xbox/Nintendo, etc.). Choisir une plateforme sélectionne automatiquement le format Jeux. Le filtre se combine avec le texte, le genre, les années, le score, les prix et le tri; ses résultats et sa pagination restent dédupliqués par œuvre. Le Metascore affiché reste celui de la version de référence Metacritic. Une plateforme non référencée n’est pas devinée.
+
+Passer aux films, séries ou livres efface et désactive ce filtre; Réinitialiser le remet sur Toutes les plateformes. Les plateformes ne créent pas de nouvelles sous-listes. Redémarrer le serveur après installation de cette mise à jour pour activer le filtre côté catalogue.

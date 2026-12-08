@@ -141,3 +141,5 @@ button,a{transition:background-color .16s ease,border-color .16s ease,box-shadow
 .work-status-actions button[aria-pressed=false],.catalog-works .work-status-actions button[aria-pressed=false]{background:#dce3df;border-color:#c8d2cc;color:#4a5b50;box-shadow:none}
 .work-status-actions button:is([data-cat=doing],[data-hover-status=doing])[aria-pressed=false],.catalog-works .work-status-actions button[data-cat=doing][aria-pressed=false]{background:#e9e0d6;border-color:#d6c9bb;color:#6b5947}
 .status-check{display:none;margin-left:3px;font-size:14px;line-height:1}.work-status-actions button[aria-pressed=true] .status-check{display:inline-block}
+
+.catalog-extra-filters{grid-template-columns:minmax(120px,1.2fr) minmax(145px,1.4fr) repeat(2,minmax(75px,.7fr)) minmax(120px,1fr) auto}.catalog-extra-filters label{min-width:0}.catalog-extra-filters select:disabled{background:#efefeb;color:#85877e;cursor:not-allowed}@media(max-width:1150px){.catalog-extra-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:650px){.catalog-extra-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}

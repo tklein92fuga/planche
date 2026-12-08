@@ -147,3 +147,10 @@ IMDb (films/séries) et Metacritic (jeux) sont accessibles sur les cartes et dan
 - Sur une œuvre À découvrir, les deux boutons sont atténués et leurs coches masquées. Après sélection En cours, seul ce bouton est orange avec une coche visible après le texte; Terminé reste atténué.
 - Vérification réelle sur carte et tooltip; retour À découvrir masque de nouveau les coches. Le statut de test est réinitialisé. aria-pressed reste exposé et la coche décorative est masquée aux lecteurs d’écran.
 - Les tests JavaScript de progression, filtres et mise à jour locale passent.
+
+
+## Filtre de plateforme — 8 décembre 2026
+
+- API catalogue: recherche par présence exacte d’une plateforme dans les preuves Metacritic, uniquement pour les jeux. Liste d’options distinctes issue du catalogue (24 plateformes); pas de données déduites.
+- Interface: sélection d’une plateforme depuis Tous les formats passe à Jeux; passage à Films efface et désactive le filtre; Réinitialiser efface la sélection. Vérifié dans le navigateur avec PlayStation 5 et Nintendo Switch.
+- 22 tests Python passent, dont trois nouveaux scénarios de plateformes: correspondance exacte, combinaison des critères, absence de doublons canoniques et paramètre malveillant. Les tests de parcours/trophées et de mise à jour locale passent.
