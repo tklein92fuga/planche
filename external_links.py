@@ -127,5 +127,8 @@ def card(ident):
         result['message']='La source ne répond pas pour le moment.'
         base={'film':'https://www.justwatch.com/fr/recherche?','tv':'https://www.justwatch.com/fr/recherche?','game':'https://store.steampowered.com/search/?','book':'https://www.goodreads.com/search?'}[work['type']]
         result['links']=[dict(label='Rechercher sur '+{'film':'JustWatch','tv':'JustWatch','game':'Steam','book':'Goodreads'}[work['type']],url=base+urlencode({'term' if work['type']=='game' else 'q':work['title']}))]
-    with catalog.connect() as conn:conn.execute('INSERT OR REPLACE INTO external_cards VALUES(?,?,?)',(ident,json.dumps(result,ensure_ascii=False),time.time()))
+    with catalog.connect() as conn:
+        conn.execute('INSERT OR REPLACE INTO external_cards VALUES(?,?,?)',(ident,json.dumps(result,ensure_ascii=False),time.time()))
+        import availability
+        if work['type'] in ('film','tv'):availability.record(conn,ident,work['type'],result)
     return result

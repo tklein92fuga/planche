@@ -1,6 +1,6 @@
 import json,sqlite3,unittest
 from unittest.mock import patch
-import catalog
+import catalog,availability
 
 class PlatformFiltersTest(unittest.TestCase):
     def setUp(self):
@@ -15,18 +15,21 @@ class PlatformFiltersTest(unittest.TestCase):
         add('mc:b','Beta',['PlayStation 4'],80)
         add('mc:c','Gamma',['PlayStation 5'],95)
         add('imdb:f','Film',[],90,'film')
+        self.conn.execute('CREATE TABLE availability(id,provider,kind,url,checked,PRIMARY KEY(id,provider))')
+        self.conn.executemany('INSERT INTO availability VALUES(?,?,?,?,?)', [('steam:1','Steam','game','',''),('steam:1','GOG','game','',''),('mc:b','GOG','game','',''),('imdb:f','Netflix','film','','')])
         self.mock=patch.object(catalog,'connect',return_value=self.conn);self.mock.start()
     def tearDown(self):self.mock.stop();self.conn.close()
     def test_exact_membership_and_canonical_deduplication(self):
-        result=catalog.search({'platform':['PC']})
+        result=catalog.search({'provider':['Steam']})
         self.assertEqual(result['total'],1);self.assertEqual(result['items'][0]['id'],'steam:1')
-        self.assertEqual(catalog.search({'platform':['PlayStation 5']})['total'],2)
-        self.assertEqual(catalog.search({'platform':['PlayStation']})['total'],0)
-        self.assertEqual(catalog.search({'platform':["PC' OR 1=1 --"]})['total'],0)
+        self.assertEqual(catalog.search({'provider':['Steam','GOG']})['total'],2)
+        self.assertEqual(catalog.search({'provider':['Unknown']})['total'],0)
+        self.assertEqual(catalog.search({'provider':["PC' OR 1=1 --"]})['total'],0)
     def test_combined_filters_and_empty_platform(self):
-        self.assertEqual(catalog.search({'platform':['PlayStation 5'],'min_score':['90']})['items'][0]['title'],'Gamma')
-        self.assertEqual(catalog.search({'platform':['PC'],'q':['Alpha'],'year_min':['2021']})['total'],0)
-        self.assertEqual(catalog.search({'platform':['PC'],'type':['film']})['total'],0)
-        self.assertEqual(catalog.search({'platform':['']})['total'],4)
+        self.assertEqual(catalog.search({'provider':['GOG'],'min_score':['85']})['items'][0]['title'],'Alpha')
+        self.assertEqual(catalog.search({'provider':['Steam'],'q':['Alpha'],'year_min':['2021']})['total'],0)
+        self.assertEqual(catalog.search({'provider':['Steam'],'type':['film']})['total'],0)
+        self.assertEqual(catalog.search({'provider':['']})['total'],4)
     def test_options_are_distinct_and_sourced(self):
-        self.assertEqual(catalog.status()['platforms'],['PC','PlayStation 4','PlayStation 5'])
+        self.assertEqual([r['provider'] for r in catalog.status()['providers']],['GOG','Netflix','Steam'])
+        self.assertEqual(catalog.search({'provider':['Steam','Netflix']})['total'],2)

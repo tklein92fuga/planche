@@ -67,6 +67,8 @@ def connect():
         );
     """)
     conn.execute("CREATE INDEX IF NOT EXISTS works_canonical ON works(" + CANONICAL + ")")
+    import availability
+    availability.install(conn)
     import paths
     paths.install(conn)
     import metacritic
@@ -423,13 +425,15 @@ def status():
     with connect() as conn:
         counts = {r["type"]: r["n"] for r in conn.execute("SELECT type,count(DISTINCT " + CANONICAL + ") n FROM works GROUP BY type")}
         sources = [dict(r) for r in conn.execute("SELECT * FROM sources WHERE id != 'steam-cursor'")]
-        platforms = [r[0] for r in conn.execute("SELECT DISTINCT p.value FROM works w,json_each(w.evidence) e,json_each(e.value,'$.platforms') p WHERE w.type='game' AND json_extract(e.value,'$.source')='Metacritic' AND p.type='text' ORDER BY p.value COLLATE NOCASE")]
+        import availability
+        providers = availability.options(conn)
+        availability_coverage = dict(conn.execute("SELECT kind,count(DISTINCT id) FROM availability GROUP BY kind").fetchall())
     if not LOCK.locked():
         for source in sources:
             if source["status"] == "running" and (datetime.now(timezone.utc) - datetime.fromisoformat(source["updated"])).total_seconds() > 600:
                 source["status"] = "interrupted"
                 source["message"] = "Collecte interrompue. Cliquer sur Actualiser pour reprendre."
-    return dict(counts=counts, total=sum(counts.values()), platforms=platforms, sources=sources, rules=RULES, running=LOCK.locked() or any(s["status"] == "running" for s in sources))
+    return dict(counts=counts, total=sum(counts.values()), providers=providers, availability_coverage=availability_coverage, sources=sources, rules=RULES, running=LOCK.locked() or any(s["status"] == "running" for s in sources))
 
 
 def search(params):
@@ -442,10 +446,10 @@ def search(params):
     if kind in ("film", "tv", "book", "game"):
         clauses.append("type=?")
         args.append(kind)
-    platform = params.get("platform", [""])[0][:100].strip()
-    if platform:
-        clauses.append("type='game' AND EXISTS(SELECT 1 FROM json_each(works.evidence) proof,json_each(proof.value,'$.platforms') platform WHERE json_extract(proof.value,'$.source')='Metacritic' AND platform.type='text' AND platform.value=?)")
-        args.append(platform)
+    providers = list(dict.fromkeys(p[:100].strip() for p in params.get("provider", []) if p.strip()))[:50]
+    if providers:
+        clauses.append("EXISTS(SELECT 1 FROM availability a WHERE a.id=" + "COALESCE(json_extract(works.evidence, '$[0].canonical'), works.id)" + " AND a.provider IN (" + ",".join("?" for _ in providers) + "))")
+        args.extend(providers)
     genre = normalized(params.get("genre", [""])[0][:100]).strip()
     if genre:
         clauses.append("LOWER(genre) LIKE ? ESCAPE '\\'")

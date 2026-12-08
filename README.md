@@ -121,8 +121,16 @@ Test dédié: `node tests/live-paths.mjs`.
 Les boutons de statut non sélectionnés utilisent une teinte grisée. Le statut actif conserve sa couleur pleine (vert ou orange) et affiche une coche après le libellé. La coche suit immédiatement les changements de statut, dans les cartes comme dans les tooltips, et le choix reste enregistré après rechargement.
 
 
-## Filtre par plateforme dans Découvrir
+## Boutiques et streaming dans Découvrir
 
-Le menu Plateforme de jeu propose les plateformes explicitement référencées dans les preuves Metacritic (24 dans l’instantané livré: PC, générations PlayStation/Xbox/Nintendo, etc.). Choisir une plateforme sélectionne automatiquement le format Jeux. Le filtre se combine avec le texte, le genre, les années, le score, les prix et le tri; ses résultats et sa pagination restent dédupliqués par œuvre. Le Metascore affiché reste celui de la version de référence Metacritic. Une plateforme non référencée n’est pas devinée.
+Le filtre Plateformes utilise des cases à cocher multiples. Plusieurs choix sont combinés par OU (au moins une plateforme), puis croisés avec le format, la recherche, le genre, les années et les scores. Changer de format efface la sélection; Réinitialiser efface tous les filtres. Les doublons d’œuvres restent regroupés.
 
-Passer aux films, séries ou livres efface et désactive ce filtre; Réinitialiser le remet sur Toutes les plateformes. Les plateformes ne créent pas de nouvelles sous-listes. Redémarrer le serveur après installation de cette mise à jour pour activer le filtre côté catalogue.
+Jeux : Steam, GOG, Epic Games Store, Xbox / Microsoft Store, PlayStation Store, Nintendo eShop et Humble Store, via les identifiants de boutiques référencés dans Wikidata et les anciennes identités Steam vérifiées du catalogue. Ce sont des référencements de fiches, pas une garantie de vente actuelle ou de compatibilité matérielle. Les scores restent Metacritic. Source des propriétés : https://www.wikidata.org/wiki/Wikidata:WikiProject_Video_games/Identifiers
+
+Films et séries : noms exacts des offres JustWatch France (abonnement, achat, location, gratuit), avec date de consultation. Seules les fiches rapprochées par identité sont indexées. Les offres sont réindexées à chaque consultation de fiche après expiration du cache de 24 h. Les boutiques de jeux et les services de streaming ne sont jamais déduits d’un matériel, d’un éditeur ou d’un genre.
+
+Couverture initiale partielle : 1 256 jeux, 27 films et 29 séries avec au moins une disponibilité référencée. Les compteurs de couverture sont affichés sous les filtres. Les œuvres sans disponibilité restent visibles sans filtre de plateforme. Instantané portable : data/availability.json.gz; index SQLite construit automatiquement au démarrage.
+
+Pour rafraîchir les boutiques depuis Wikidata : `python3 update_availability.py` (connexion et curl nécessaires). Une panne de la source laisse l’index existant intact. Le script ne modifie aucun statut personnel.
+
+Redémarrer le serveur Python puis recharger le site après mise à jour.
