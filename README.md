@@ -134,3 +134,8 @@ Couverture initiale partielle : 1 256 jeux, 27 films et 29 séries avec au moins
 Pour rafraîchir les boutiques depuis Wikidata : `python3 update_availability.py` (connexion et curl nécessaires). Une panne de la source laisse l’index existant intact. Le script ne modifie aucun statut personnel.
 
 Redémarrer le serveur Python puis recharger le site après mise à jour.
+
+
+## Fiche dans Découvrir
+
+Les cartes de Découvrir utilisent la même fiche que les cases des parcours : survol, accès clavier et ouverture au clic/toucher. Affiche, métadonnées, note, liens IMDb/Metacritic/Goodreads/Steam/JustWatch et offres France utilisent le composant commun. Les statuts se synchronisent immédiatement avec les cartes et parcours, sans rechargement.

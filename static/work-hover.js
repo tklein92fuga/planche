@@ -1,7 +1,7 @@
 import {patchDOM} from './dom-patch.js?v=pressed-1';
 import {sourceLink} from './media-ui.js?v=pressed-1';
 const mediaNames={film:'Film',tv:'Série TV',game:'Jeu vidéo',book:'Livre'};
-export function createWorkHover({esc,lookup,onStatus}){
+export function createWorkHover({esc,lookup,onStatus,triggerSelector='[data-path-work]',idOf=button=>button.dataset.pathWork}){
   let anchor=null,trigger=null,item=null,box=null,showTimer,hideTimer,generation=0,touch=false,skipFocus=false;
   const cache=new Map();
   const safe=url=>/^https:\/\//.test(url||'')?esc(url):'#';
@@ -20,7 +20,7 @@ export function createWorkHover({esc,lookup,onStatus}){
   async function show(button){
     clearTimeout(hideTimer);clearTimeout(showTimer);
     if(trigger===button&&box)return;
-    hide();const found=lookup(button.dataset.pathWork);if(!found)return;
+    hide();const found=lookup(idOf(button));if(!found)return;
     trigger=button;anchor=button.getBoundingClientRect();item=found;const current=++generation;
     box=document.createElement('section');box.id='work-hover-card';box.className='work-hover-card';box.setAttribute('role','dialog');box.setAttribute('aria-modal','false');box.setAttribute('aria-labelledby','work-hover-title');document.body.append(box);
     button.setAttribute('aria-description','Flèche bas pour accéder à la fiche, Échap pour fermer.');button.setAttribute('aria-controls',box.id);button.setAttribute('aria-expanded','true');
@@ -31,12 +31,12 @@ export function createWorkHover({esc,lookup,onStatus}){
     try{const response=await fetch('/api/work-card?'+new URLSearchParams({id:item.id}));if(!response.ok)throw Error();const result=await response.json();cache.set(found.id,result);if(current===generation&&box)render(result);}
     catch{if(current===generation&&box)render({links:[],offers:[],message:'Source indisponible'});}
   }
-  document.addEventListener('pointerover',e=>{const button=e.target.closest('[data-path-work]');if(box&&e.clientX>=box.getBoundingClientRect().left&&e.clientX<=box.getBoundingClientRect().right&&e.clientY>=box.getBoundingClientRect().top&&e.clientY<=box.getBoundingClientRect().bottom)return;if(!button||e.pointerType==='touch'||button.contains(e.relatedTarget))return;clearTimeout(hideTimer);clearTimeout(showTimer);showTimer=setTimeout(()=>show(button),250);});
-  document.addEventListener('pointerout',e=>{const button=e.target.closest('[data-path-work]');if(!button||button.contains(e.relatedTarget)||box?.contains(e.relatedTarget))return;clearTimeout(showTimer);hideTimer=setTimeout(hide,250);});
-  document.addEventListener('focusin',e=>{if(skipFocus){skipFocus=false;return;}const button=e.target.closest('[data-path-work]');if(button)show(button);else if(!box?.contains(e.target))hide();});
+  document.addEventListener('pointerover',e=>{const button=e.target.closest(triggerSelector);if(box&&e.clientX>=box.getBoundingClientRect().left&&e.clientX<=box.getBoundingClientRect().right&&e.clientY>=box.getBoundingClientRect().top&&e.clientY<=box.getBoundingClientRect().bottom)return;if(!button||e.pointerType==='touch'||button.contains(e.relatedTarget))return;clearTimeout(hideTimer);clearTimeout(showTimer);showTimer=setTimeout(()=>show(button),250);});
+  document.addEventListener('pointerout',e=>{const button=e.target.closest(triggerSelector);if(!button||button.contains(e.relatedTarget)||box?.contains(e.relatedTarget))return;clearTimeout(showTimer);hideTimer=setTimeout(hide,250);});
+  document.addEventListener('focusin',e=>{if(skipFocus){skipFocus=false;return;}const button=e.target.closest(triggerSelector);if(button)show(button);else if(!box?.contains(e.target))hide();});
   document.addEventListener('pointerdown',e=>{touch=e.pointerType==='touch';});
-  document.addEventListener('click',e=>{const button=e.target.closest('[data-path-work]');if(touch&&button){e.preventDefault();e.stopImmediatePropagation();show(button);touch=false;}else if(!box?.contains(e.target))hide();},true);
+  document.addEventListener('click',e=>{const button=e.target.closest(triggerSelector);if(touch&&button){e.preventDefault();e.stopImmediatePropagation();show(button);touch=false;}else if(!box?.contains(e.target))hide();},true);
   document.addEventListener('keydown',e=>{if(e.key==='ArrowDown'&&box&&document.activeElement===trigger){e.preventDefault();box.querySelector('button,a')?.focus();}if(e.key==='Escape'&&box){const previous=trigger,inside=box.contains(document.activeElement);hide();if(inside){skipFocus=true;previous?.focus({preventScroll:true});}}});
   window.addEventListener('hashchange',hide);window.addEventListener('resize',position);window.addEventListener('scroll',position,true);
-  return {hide};
+  return {hide,open:show,updateStatus(work){if(item?.id===work.id){item=lookup(work.id)||item;render(cache.get(item.id)||null,!cache.has(item.id));}}};
 }

@@ -155,3 +155,8 @@ IMDb (films/séries) et Metacritic (jeux) sont accessibles sur les cartes et dan
 - API : union de plusieurs fournisseurs, correspondance exacte, combinaison format/score/année, doublons canoniques, paramètre malveillant et disponibilités inconnues : 22 tests Python passent.
 - Tests JavaScript parcours, trophées et changements de statut locaux : passent.
 - Vérification navigateur : Jeux + Steam/GOG puis Films + Netflix/Amazon Prime Video, deux choix conservés et résultats filtrés. Couverture partielle explicitée dans l’interface et le README.
+
+
+## Fiche commune dans Découvrir — 8 décembre 2026
+
+Vérifié sur Blade Runner 2049 : clic sur la carte ouvre la fiche commune avec affiche, durée, note IMDb, liens IMDb et JustWatch, offres françaises et date. En cours active le bouton de la fiche et celui de la carte sans fermer la fiche ni recharger la page. Retour À découvrir vérifié et statut de test annulé. Tests live-paths et progress-state passent.

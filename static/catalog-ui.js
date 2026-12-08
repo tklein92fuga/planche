@@ -1,3 +1,4 @@
+import {createWorkHover} from './work-hover.js?v=discover-hover-1';
 import {sourceLink} from './media-ui.js?v=pressed-1';
 export function createCatalog({types, esc, opts, cover, show, library, setStatus, statusOf, notify}) {
   const defaults={q:'',type:'all',criterion:'all',sort:'votes',year_min:'',year_max:'',min_score:'',genre:'',providers:[],page:1};
@@ -8,6 +9,7 @@ export function createCatalog({types, esc, opts, cover, show, library, setStatus
   let timer;
   let debounce;
   let status;
+  const hover=createWorkHover({esc,triggerSelector:'[data-cat="detail"]',idOf:button=>button.dataset.id,lookup:id=>{const work=lastItems.find(i=>i.id===id);return work?{...work,status:statusOf(work)}:null;},onStatus:(work,status)=>setStatus(work,status)});
   const active = () => ['#decouvrir','#catalogue','#decouverte'].includes(location.hash);
   const safeLink = url => /^https:\/\//.test(url || '') ? esc(url) : '#';
   const sourceNames = {imdb:'Films · IMDb','imdb-tv':'Séries TV · IMDb',books:'Livres · éditions françaises',goodreads:'Livres · Goodreads',metacritic:'Jeux · Metacritic',awards:'Prix & nominations'};
@@ -117,7 +119,7 @@ export function createCatalog({types, esc, opts, cover, show, library, setStatus
     }
     if(action==='detail'){
       const item=lastItems.find(i=>i.id===button.dataset.id);
-      if(item)openItem(item);
+      if(item)hover.open(button);
     }
   });
   function openItem(item){
@@ -125,6 +127,7 @@ export function createCatalog({types, esc, opts, cover, show, library, setStatus
     show(esc(item.title),`<p class="muted">${types[item.type].label} · ${esc(item.year)}${item.type==='tv'&&item.endYear&&String(item.endYear)!==String(item.year)?'–'+esc(item.endYear):''}${item.creator?' · '+esc(item.creator):''}</p><p>${esc(item.genre)}</p>${sourceAnchor(item)}<ul class="catalog-evidence">${evidence(item)}</ul>${item.edition?`<p>Édition française · <a href="${safeLink(item.edition.url)}" target="_blank" rel="noopener noreferrer">${esc(item.edition.title)}</a></p>`:''}${statusButtons(item)}<button class="ghost" data-cat="todo" data-id="${esc(item.id)}">Remettre à découvrir</button>`);
   }
   function updateStatus(item){
+    hover.updateStatus(item);
     const status=statusOf(item);
     for(const button of document.querySelectorAll('[data-cat="done"],[data-cat="doing"]'))if(button.dataset.id===item.id)button.setAttribute('aria-pressed',String(button.dataset.cat===status));
   }
