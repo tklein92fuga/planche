@@ -121,21 +121,6 @@ Test dédié: `node tests/live-paths.mjs`.
 Les boutons de statut non sélectionnés utilisent une teinte grisée. Le statut actif conserve sa couleur pleine (vert ou orange) et affiche une coche après le libellé. La coche suit immédiatement les changements de statut, dans les cartes comme dans les tooltips, et le choix reste enregistré après rechargement.
 
 
-## Boutiques et streaming dans Découvrir
-
-Le filtre Plateformes utilise des cases à cocher multiples. Plusieurs choix sont combinés par OU (au moins une plateforme), puis croisés avec le format, la recherche, le genre, les années et les scores. Changer de format efface la sélection; Réinitialiser efface tous les filtres. Les doublons d’œuvres restent regroupés.
-
-Jeux : Steam, GOG, Epic Games Store, Xbox / Microsoft Store, PlayStation Store, Nintendo eShop et Humble Store, via les identifiants de boutiques référencés dans Wikidata et les anciennes identités Steam vérifiées du catalogue. Ce sont des référencements de fiches, pas une garantie de vente actuelle ou de compatibilité matérielle. Les scores restent Metacritic. Source des propriétés : https://www.wikidata.org/wiki/Wikidata:WikiProject_Video_games/Identifiers
-
-Films et séries : noms exacts des offres JustWatch France (abonnement, achat, location, gratuit), avec date de consultation. Seules les fiches rapprochées par identité sont indexées. Les offres sont réindexées à chaque consultation de fiche après expiration du cache de 24 h. Les boutiques de jeux et les services de streaming ne sont jamais déduits d’un matériel, d’un éditeur ou d’un genre.
-
-Couverture initiale partielle : 1 256 jeux, 27 films et 29 séries avec au moins une disponibilité référencée. Les compteurs de couverture sont affichés sous les filtres. Les œuvres sans disponibilité restent visibles sans filtre de plateforme. Instantané portable : data/availability.json.gz; index SQLite construit automatiquement au démarrage.
-
-Pour rafraîchir les boutiques depuis Wikidata : `python3 update_availability.py` (connexion et curl nécessaires). Une panne de la source laisse l’index existant intact. Le script ne modifie aucun statut personnel.
-
-Redémarrer le serveur Python puis recharger le site après mise à jour.
-
-
 ## Fiche dans Découvrir
 
 Les cartes de Découvrir utilisent la même fiche que les cases des parcours : survol, accès clavier et ouverture au clic/toucher. Affiche, métadonnées, note, liens IMDb/Metacritic/Goodreads/Steam/JustWatch et offres France utilisent le composant commun. Les statuts se synchronisent immédiatement avec les cartes et parcours, sans rechargement.
